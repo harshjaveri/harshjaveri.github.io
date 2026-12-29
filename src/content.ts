@@ -9,7 +9,7 @@ export const profile = {
   timeLabel: 'India',
 
   // The address visitors will see. While it is empty, the contact section points to GitHub instead.
-  email: '',
+  email: 'javeriharsh@gmail.com',
   github: 'https://github.com/harshjaveri',
   // Leave a link empty and it stays off the page.
   linkedin: '',
