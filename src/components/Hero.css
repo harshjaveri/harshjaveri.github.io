@@ -1,0 +1,30 @@
+.hero { position: relative; height: 100svh; min-height: 620px; max-height: 1200px; padding: calc(var(--head) + 7vh) var(--gutter) 28px; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 1fr auto; column-gap: 20px; overflow: hidden; touch-action: pan-y;
+  background: linear-gradient(90deg, #161916 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(#161916 1px, transparent 1px) 0 0 / 48px 48px; }
+.hero::before { content: ''; position: absolute; inset: 0; background: var(--bg); animation: grid-in 1.6s var(--ease) forwards; pointer-events: none; }
+@keyframes grid-in { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero::before { display: none; } }
+.hero > * { position: relative; }
+.hero-name { grid-column: 1 / -1; align-self: center; display: flex; flex-direction: column; gap: clamp(20px, 4vh, 44px); --w: min(66vw, 128svh, 1150px); pointer-events: none; }
+.word { display: block; width: var(--w); height: auto; fill: var(--ink); overflow: hidden; }
+.word-1 { align-self: flex-end; }
+.word path { animation: letter 1s var(--ease) calc(120ms + var(--i) * 55ms) backwards; }
+@keyframes letter { from { transform: translateY(105%); } }
+.hero-intro { grid-column: 1 / 6; align-self: end; font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 1.45; cursor: auto; animation: rise .9s var(--ease) .75s backwards; }
+.hero .hero-drone { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.hero.is-ready .hero-drone { opacity: 1; }
+.hero .hero-fallback { position: absolute; right: 4%; top: 12%; width: min(60%, 860px); mix-blend-mode: lighten; pointer-events: none; }
+.hero-drone-controls { grid-column: 8 / -1; align-self: end; justify-self: end; max-width: 380px; display: flex; flex-wrap: wrap; gap: 10px; animation: rise .9s var(--ease) .9s backwards; }
+.hero-drone-controls p { flex: 1 0 100%; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.hero-drone-controls button { min-height: 44px; padding: 0 16px; border: 1.5px solid #4a514a; background: var(--bg); font-size: 15px; transition: border-color .2s, color .2s; }
+.hero-drone-controls button:hover, .hero-drone-controls button[aria-pressed=true] { border-color: var(--green); color: var(--green); }
+.for-touch { display: none; } @media (hover: none) { .for-touch { display: inline; } .for-mouse { display: none; } }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+@keyframes rise { from { opacity: 0; translate: 0 20px; } }
+@media (max-width: 960px) {
+  .hero-intro { grid-column: 1 / 8; }
+}
+@media (max-width: 700px) {
+  .hero { padding-top: calc(var(--head) + 32px); padding-bottom: 20px; grid-template-rows: 1fr auto auto; row-gap: 18px; background-size: 36px 36px; }
+  .hero-name { --w: 78vw; gap: 28px; }
+  .hero-intro, .hero-drone-controls { grid-column: 1 / -1; justify-self: start; }
+}

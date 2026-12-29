@@ -1,0 +1,8 @@
+.explode { position: relative; padding-block: clamp(40px, 5vw, 80px); border-top: 1px solid var(--line); }
+.explode-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; } .explode-head p { color: var(--muted); }
+.explode canvas { display: block; width: min(100%, 1180px, 106svh); margin-inline: auto; aspect-ratio: 4 / 3; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+.explode label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; max-width: 760px; margin-inline: auto; }
+.explode input { appearance: none; width: 100%; height: 44px; background: linear-gradient(var(--green), var(--green)) 0 50% / calc(var(--p) * 100%) 2px no-repeat, linear-gradient(#3a403a, #3a403a) 0 50% / 100% 2px no-repeat; cursor: ew-resize; }
+.explode input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; background: var(--green); border: 6px solid var(--bg); outline: 2px solid var(--green); border-radius: 50%; }
+.explode input::-moz-range-thumb { width: 14px; height: 14px; background: var(--green); border: 6px solid var(--bg); outline: 2px solid var(--green); border-radius: 50%; }
+.explode progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; accent-color: var(--green); }

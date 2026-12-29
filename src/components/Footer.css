@@ -1,0 +1,4 @@
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 32px; padding-block: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.footer .link { color: var(--ink); }
+.footer-mark { display: flex; align-items: center; gap: 14px; }
+.footer .logo { width: 28px; height: 33px; color: var(--ink); }

@@ -1,0 +1,7 @@
+.logo { display: block; width: 36px; height: 42px; }
+.logo path { stroke-width: .4; stroke-linejoin: round; }
+.logo-side { fill: #1c9a35; stroke: #1c9a35; }
+/* The face presses into the block on hover. */
+.logo-front { fill: currentColor; stroke: currentColor; transition: transform .3s var(--ease); }
+a:hover > .logo .logo-front, a:focus-visible > .logo .logo-front { transform: translate(4px, 4px); }
+a:active > .logo .logo-front { transform: translate(8px, 8px); }
