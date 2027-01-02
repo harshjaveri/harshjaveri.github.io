@@ -7,7 +7,9 @@
   .js .card[data-reveal] { opacity: 1; translate: none; }
   .js .card .card-image { clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease); }
   .js .card.in .card-image { clip-path: inset(0); }
-  .js .card .card-open { position: absolute; left: 0; bottom: 0; padding: 11px 18px; background: var(--bg); font-weight: 600; font-size: 15px; transition: background .25s, color .25s, padding .4s var(--ease); }
+}
+.card-open { position: absolute; left: 0; bottom: 0; padding: 11px 18px; background: var(--bg); font-weight: 600; font-size: 15px; transition: background .25s, color .25s, padding .4s var(--ease); }
+.card-badge { position: absolute; right: 0; top: 0; padding: 6px 13px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; }
 .card-main:hover .card-open, .card-main:focus-visible .card-open { background: var(--green); color: var(--bg); padding-right: 32px; }
 .card-text { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; margin-top: 18px; align-items: baseline; }
 .card h3 { font-size: clamp(1.4rem, 2.1vw, 2.1rem); line-height: 1.08; }

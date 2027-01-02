@@ -6,8 +6,8 @@ import react from '@vitejs/plugin-react'
 // Shared links then show a preview image, and the page gets a content security policy.
 const site = process.env.SITE_URL?.replace(/\/?$/, '/')
 // The browser refuses scripts, styles, connections and forms from anywhere but this site.
-const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
-const share = { name: 'share-preview', transformIndexHtml: html => site ? { html: html.replace(/.*claude:search.*\n/, ''), tags: [
+const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
+const share = { name: 'share-preview', transformIndexHtml: html => site ? { html, tags: [
   { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' },
   { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },
   { tag: 'link', attrs: { rel: 'canonical', href: site } },

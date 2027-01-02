@@ -19,7 +19,7 @@ export function App() {
   useEffect(() => {
     if (hash === shown) return
     const swap = () => flushSync(() => setShown(hash))
-    if (slugOf(hash) !== slugOf(shown) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap)
+    if (slugOf(hash) !== slugOf(shown) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap).ready.catch(() => {}) // a quick second click skips the first transition
     else setShown(hash)
   }, [hash]) // eslint-disable-line react-hooks/exhaustive-deps
 

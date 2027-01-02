@@ -28,6 +28,9 @@ export const about = {
   body: 'A robot sets off across a room. A gate swings and a faulty pen leaves the line. A card taps, and a name lands in the register. Different machines, same three jobs: sense, decide, act. I want to understand all three, from the bracket in SolidWorks to the code on the board.',
   /** One project per row. The name and link come from the project with that slug. */
   loop: [
+    { slug: 'smart-robot', sense: 'Camera, depth and LiDAR', decide: 'Is this the object I was asked for?', act: 'Drives up to it, or says it is not there' },
+    { slug: 'delivery-drone', sense: 'Motion sensors, compass and cameras', decide: 'Where am I, and is the way clear?', act: 'Delivers and flies home' },
+    { slug: 'two-drones', sense: 'Cameras and a laser scanner', decide: 'Which room is left, and whose is it?', act: 'Search together, land apart' },
     { slug: 'ros2-navigation', sense: 'LiDAR scans', decide: 'Nav2 plans the route', act: 'Drives to the goal' },
     { slug: 'quality-inspection', sense: 'IR sensors and a camera', decide: 'Image classifier says good or bad', act: 'Servo gate accepts or rejects' },
     { slug: 'document-intelligence', sense: 'A question and a stack of PDFs', decide: 'Finds the passages that match', act: 'Answers and cites the source' },
@@ -55,6 +58,19 @@ export type Project = {
   credit?: string
   repo?: string
   demo?: 'nav' | 'explode'
+  /** A playable simulation. It opens the project page. `first` is the flight shown first. */
+  sim?: { kind: 'house' | 'delivery' | 'search'; first?: string }
+  /** Puts a "Simulation only" mark on the card and the page. */
+  simOnly?: boolean
+  /** Copied from the project's README, limits included. */
+  results?: { columns: string[]; rows: string[][]; notes: string[] }
+  limits?: string[]
+  /** public/video/<file>.mp4 with a still picture <file>.webp beside it. */
+  video?: { file: string; note: string }
+  /** Other people's work used in the project. */
+  credits?: { what: string; who: string; licence: string; url?: string }[]
+  /** large: full width at the top. medium: half width. Otherwise small. */
+  size?: 'large' | 'medium'
   /** Text row under the main grid instead of a card. */
   minor?: boolean
 }
@@ -62,6 +78,142 @@ export type Project = {
 const illustration = 'Rendered illustration of the idea, not a photo of the build.'
 
 export const projects: Project[] = [
+  {
+    slug: 'smart-robot',
+    title: 'Smart navigation robot',
+    category: 'Robotics simulation',
+    summary: 'Type “go to the red chair”. The robot searches the house with its camera, finds the chair and drives there.',
+    image: 'robot',
+    alt: 'House plan in 3D with a small robot, its green field of view, and labels on the objects it has found',
+    imageNote: 'The browser simulation on this page.',
+    size: 'large', simOnly: true, sim: { kind: 'house' },
+    overview: [
+      'You name a thing, and a simulated TurtleBot3 goes looking for it. It remembers what it has passed, so the next search can start from memory.',
+      'If it cannot confirm a match, it says so and stops.',
+    ],
+    steps: [
+      { title: 'Listen', text: 'The sentence is reduced to a colour and a name.' },
+      { title: 'Remember', text: 'If it has already seen a match, it looks again from a few metres away, then drives up.' },
+      { title: 'Search', text: 'Otherwise it visits a list of spots in the house and turns at each one while an object detector checks the camera picture.' },
+      { title: 'Check twice', text: 'Something new must look right again from a clearly different side before the robot drives up to it.' },
+      { title: 'Drive', text: 'Nav2 plans the path, drives it and avoids obstacles.' },
+      { title: 'Admit it', text: 'If the laser scan stops matching the map, it says “I am lost” and stops.' },
+    ],
+    results: {
+      columns: ['Scored series, one house', 'Before the fixes', 'After the fixes'],
+      rows: [['Objects found, 20 runs', '20', '20'], ['Missing objects handled correctly, 5 runs', '5', '4'], ['Total', '25 of 25', '24 of 25']],
+      notes: [
+        'The final score is one lower than before the fixes. In the failed run the robot called a black marble table a piano. That mistake is not solved.',
+        'Six tests with a wrong start position: 6 of 6 handled correctly. Ten commands with wheel slip: 10 of 10.',
+      ],
+    },
+    limits: ['Tested in a simulator only, never on a real robot.', 'Tested in one house.'],
+    video: { file: 'red-chair', note: 'One real run in the simulator, at 1.7x speed. No sound.' },
+    stack: ['ROS 2 Humble', 'Nav2', 'Gazebo', 'OWLv2', 'Python'],
+    credits: [
+      { what: 'OWLv2 base detector', who: 'Google', licence: 'Apache 2.0' },
+      { what: 'TurtleBot3 model and house, changed', who: 'ROBOTIS', licence: 'Apache 2.0' },
+      { what: 'VisitorChair (recoloured), Sofa, Refrigerator, LampAndStand', who: 'OpenRobotics, Gazebo Fuel', licence: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'cafe_table, first_2015_trash_can, table_marble', who: 'Gazebo’s model collection', licence: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' },
+      { what: 'Suitcase1, Fire Extinguisher', who: 'OpenRobotics, Gazebo Fuel', licence: 'CC0 1.0' },
+      { what: 'three.js, draws the browser simulation', who: 'three.js authors', licence: 'MIT', url: 'https://threejs.org' },
+    ],
+    repo: 'https://github.com/harshjaveri/Smart-navigation-robot',
+  },
+  {
+    slug: 'delivery-drone',
+    title: 'GPS-free delivery drone',
+    category: 'Drone simulation',
+    summary: 'A quadcopter carries a package past walls and pillars without GPS, drops it on a marked pad and flies home.',
+    image: 'delivery',
+    alt: 'Green drone flying between grey walls and pillars, with a marked landing pad ahead',
+    imageNote: 'A recorded simulator flight, replayed on this page.',
+    size: 'large', simOnly: true, sim: { kind: 'delivery', first: 'normal' },
+    overview: [
+      'With no GPS, the drone has to work out where it is from its own sensors, and small errors add up with every metre.',
+      'So it cross-checks itself along the way. When it has nothing left to trust, it stops and lands instead of guessing.',
+    ],
+    steps: [
+      { title: 'Locate', text: 'A Kalman filter joins the motion sensors, compass, optical flow and depth outlines.' },
+      { title: 'Fix the compass', text: 'The home pad is lined up with the map. Its angle in the picture at take-off shows the true heading.' },
+      { title: 'Feel the wind', text: 'The accelerometer feels every push except gravity. Take away the rotors’ own push and what is left is wind, so the drone leans into it.' },
+      { title: 'Find a way', text: 'Depth pictures draw a map, and A* plans a route with room to spare.' },
+      { title: 'Find the pad', text: 'The pad is found by its printed tag (ArUco), with no neural network.' },
+      { title: 'Stop in doubt', text: 'It stops and looks at the nearest obstacle. If that doesn’t help, it lands.' },
+    ],
+    results: {
+      columns: ['Test, on sites the code had never seen', 'First version', 'This version'],
+      rows: [['Normal sites', '60 of 60', '60 of 60'], ['Strong wind, 2 to 12 m/s', '3 of 8, 2 crashes', '8 of 8'], ['20 m square with a bad compass, drift under 1 m', '12 of 20', '20 of 20'],
+        ['Blank floor with nothing to see motion by', '0 of 8, 5 crashes', '3 of 8, no crash, 5 landed early'], ['Home pad laid crooked, middle drift', '0.23 m', '0.67 m, worse']],
+      notes: ['A flight passes only if the package and the drone both land within 25 cm of the middle of their pads.', 'The wind and floor tests have only 8 flights each: a strong hint, not proof. Blank floors are still its weak spot.'],
+    },
+    limits: ['Simulation only. Nothing here has flown on real hardware.', 'Obstacles stand still, and the map is one flat slice at 2 m height.', 'Sensors, wind and motors are simple models. No motor is chosen yet, so the thrust is an assumption.'],
+    video: { file: 'delivery', note: 'Recorded simulator flights. No sound.' },
+    stack: ['Python', 'MuJoCo', 'Kalman filter', 'A* planning', 'ArUco'],
+    credits: [{ what: 'three.js, draws the 3D replay', who: 'three.js authors', licence: 'MIT', url: 'https://threejs.org' }],
+    repo: 'https://github.com/harshjaveri/GPS-Denied-NAV-drone',
+  },
+  {
+    slug: 'two-drones',
+    title: 'Two drones, one map',
+    category: 'Drone simulation',
+    summary: 'Two drones split a building between them, share their maps by radio, find five boxes and fly home.',
+    image: 'twodrones',
+    alt: 'Building plan in 3D, half lit in green and half in white where each of two drones has searched',
+    imageNote: 'A recorded simulator flight, replayed on this page.',
+    size: 'medium', simOnly: true, sim: { kind: 'search', first: 'two' },
+    overview: [
+      'No GPS and no compass. Each drone works out where it is from its cameras and a small laser scanner, draws its own map and shares it by radio.',
+      'Two maps drawn by two drones do not line up by themselves. Each drone slides and turns its partner’s walls until they fit its own.',
+    ],
+    steps: [
+      { title: 'Locate', text: 'A Kalman filter joins the motion sensors, optical flow, depth pictures and laser scan. Matching walls already seen stops the drift.' },
+      { title: 'Merge', text: 'Each drone fits the partner’s walls onto its own, so both work from one map.' },
+      { title: 'Split', text: 'Each drone picks the next unseen place by travel cost and leaves the rest to the partner.' },
+      { title: 'Stay honest', text: 'The navigation code never sees the true position. A test fails if it ever imports the simulator.' },
+    ],
+    results: {
+      columns: ['Test, in buildings the code had never seen', 'Passed', 'Crashes'],
+      rows: [['Plain floor with nothing to see motion by, two drones', '60 of 60', '0'], ['Normal floor, one or two drones', '48 of 48', '0'], ['Made harder on purpose: dead radio, lost messages, crooked pads, noisy camera', '59 of 60', '0'],
+        ['Plain floor with a weak or dying scanner', '22 of 24', '0'], ['Plain floor with no scanner at all', '20 of 24', '2']],
+      notes: ['A flight passes only if all five boxes are found, 95% of the floor is seen and every drone lands on its own pad.', 'Two drones see 95% of the floor in 91 seconds, one drone needs 174 (middle values of 24 buildings).'],
+    },
+    limits: ['Simulation only. Nothing here has flown on real hardware.', 'The sensors are models. Glass, mirrors, sunlight and motion blur are not simulated.', 'Doors are 1.5 m wide. A normal 0.9 m door is too tight for a drone this size.',
+      'The wind one drone pushes down on the other is not simulated.', 'No motor is chosen yet, so the thrust is an assumption.'],
+    video: { file: 'two-drones', note: 'Recorded simulator flights. No sound.' },
+    stack: ['Python', 'MuJoCo', 'Kalman filter', 'Laser scanning', 'Map merging'],
+    credits: [{ what: 'three.js, draws the 3D replay', who: 'three.js authors', licence: 'MIT', url: 'https://threejs.org' }],
+    repo: 'https://github.com/harshjaveri/2-Drones-communication',
+  },
+  {
+    slug: 'quadcopter',
+    size: 'medium',
+    title: 'Quadcopter',
+    category: 'Mechanical CAD',
+    year: '2026',
+    summary: 'A complete airframe in SolidWorks, right down to the screws.',
+    image: 'quad',
+    alt: 'Quadcopter with trussed arms and a green battery hovering above a landing ring',
+    imageNote: 'Rendered from the geometry in the SolidWorks assembly.',
+    overview: [
+      'Every piece of this drone exists in CAD: plates, trussed arms, motors, propellers, speed controllers, flight board, battery, and each screw that holds them together.',
+      'One arm is modelled and used four times. Change it once and all four update.',
+    ],
+    steps: [
+      { title: 'Frame', text: 'Two octagonal plates clamp four trussed arms between them.' },
+      { title: 'Drive', text: 'A motor, prop adapter and propeller sit at the end of each arm, with a speed controller close to the root.' },
+      { title: 'Stack', text: 'The flight board rides on standoffs between the plates and the battery sits on top.' },
+      { title: 'Fasten', text: 'Machine screws and nuts are modelled too, so clearances can be checked before anything is cut.' },
+    ],
+    facts: [
+      { value: '71', label: 'part instances in the render' },
+      { value: '240 mm', label: 'motor to motor, diagonal' },
+      { value: '4', label: 'identical trussed arms' },
+    ],
+    stack: ['SolidWorks', 'Assembly design', 'Part modelling'],
+    repo: 'https://github.com/harshjaveri/quadcopter',
+    demo: 'explode',
+  },
   {
     slug: 'ros2-navigation',
     title: 'Mobile robot navigation',
@@ -116,34 +268,6 @@ export const projects: Project[] = [
     stack: ['PyTorch', 'OpenCV', 'ESP32', 'Python', 'timm', 'Servo sorting', 'IR sensors'],
     credit: 'Harsh: software, vision and integration. Arpan Topiwala: hardware, conveyor and ESP32 electronics.',
     repo: 'https://github.com/harshjaveri/AI-inspection-with-ESP32',
-  },
-  {
-    slug: 'quadcopter',
-    title: 'Quadcopter',
-    category: 'Mechanical CAD',
-    year: '2026',
-    summary: 'A complete airframe in SolidWorks, right down to the screws.',
-    image: 'quad',
-    alt: 'Quadcopter with trussed arms and a green battery hovering above a landing ring',
-    imageNote: 'Rendered from the geometry in the SolidWorks assembly.',
-    overview: [
-      'Every piece of this drone exists in CAD: plates, trussed arms, motors, propellers, speed controllers, flight board, battery, and each screw that holds them together.',
-      'One arm is modelled and used four times. Change it once and all four update.',
-    ],
-    steps: [
-      { title: 'Frame', text: 'Two octagonal plates clamp four trussed arms between them.' },
-      { title: 'Drive', text: 'A motor, prop adapter and propeller sit at the end of each arm, with a speed controller close to the root.' },
-      { title: 'Stack', text: 'The flight board rides on standoffs between the plates and the battery sits on top.' },
-      { title: 'Fasten', text: 'Machine screws and nuts are modelled too, so clearances can be checked before anything is cut.' },
-    ],
-    facts: [
-      { value: '71', label: 'part instances in the render' },
-      { value: '240 mm', label: 'motor to motor, diagonal' },
-      { value: '4', label: 'identical trussed arms' },
-    ],
-    stack: ['SolidWorks', 'Assembly design', 'Part modelling'],
-    repo: 'https://github.com/harshjaveri/quadcopter',
-    demo: 'explode',
   },
   {
     slug: 'document-intelligence',
@@ -242,13 +366,13 @@ export const projects: Project[] = [
     Keep this short: the full stack is on each project page. */
 export const skills: { group: string; items: { name: string; in: string[] }[] }[] = [
   { group: 'Robotics', items: [
-    { name: 'ROS 2 Humble', in: ['ros2-navigation'] }, { name: 'Nav2', in: ['ros2-navigation'] }, { name: 'Gazebo', in: ['ros2-navigation'] } ] },
+    { name: 'ROS 2 Humble', in: ['smart-robot', 'ros2-navigation'] }, { name: 'Nav2', in: ['smart-robot', 'ros2-navigation'] }, { name: 'Gazebo', in: ['smart-robot', 'ros2-navigation'] }, { name: 'MuJoCo', in: ['delivery-drone', 'two-drones'] } ] },
   { group: 'Vision and AI', items: [
     { name: 'OpenCV', in: ['quality-inspection', 'mask-detector'] }, { name: 'PyTorch', in: ['quality-inspection'] }, { name: 'Keras', in: ['mask-detector'] }, { name: 'RAG', in: ['document-intelligence'] } ] },
   { group: 'Embedded', items: [
     { name: 'ESP32', in: ['quality-inspection', 'rfid-attendance'] }, { name: 'Arduino C++', in: ['quality-inspection', 'rfid-attendance'] }, { name: 'RFID', in: ['rfid-attendance'] } ] },
   { group: 'Design and code', items: [
-    { name: 'SolidWorks', in: ['quadcopter'] }, { name: 'Python', in: ['quality-inspection', 'mask-detector'] }, { name: 'Google Apps Script', in: ['rfid-attendance'] } ] },
+    { name: 'SolidWorks', in: ['quadcopter'] }, { name: 'Python', in: ['smart-robot', 'delivery-drone', 'two-drones', 'quality-inspection', 'mask-detector'] }, { name: 'Google Apps Script', in: ['rfid-attendance'] } ] },
 ]
 
 /** Add internships, clubs or jobs here. Newest first. */

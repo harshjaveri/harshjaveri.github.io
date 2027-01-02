@@ -1,0 +1,30 @@
+.sim { margin-block: 0 clamp(20px, 3vw, 44px); }
+.sim-runs { display: flex; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line); border-bottom: 0; }
+.sim-runs button { flex: 1 0 auto; min-width: 150px; display: grid; text-align: left; padding: 11px 16px 12px; border-right: 1px solid var(--line); border-bottom: 2px solid transparent; transition: background .2s, border-color .2s; }
+.sim-runs button:last-child { border-right: 0; } .sim-runs button:hover { background: var(--panel); } .sim-runs strong { font-weight: 600; } .sim-runs span { color: var(--muted); font-size: 14px; }
+.sim-runs [aria-pressed=true] { border-bottom-color: var(--green); } .sim-runs [aria-pressed=true] strong { color: var(--green); } .sim-runs :focus-visible { outline-offset: -3px; }
+.sim-frame { position: relative; height: min(72svh, 780px); min-height: 440px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.sim-frame canvas { display: block; width: 100%; height: 100%; cursor: grab; } .sim-frame canvas:active { cursor: grabbing; }
+.sim-poster { position: absolute; inset: 0; display: grid; place-items: center; } .sim-poster img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: .55; } .sim-poster .button { position: relative; }
+.sim-fail { position: relative; max-width: 36ch; padding: 16px 20px; background: var(--bg); }
+.sim-badge { position: absolute; right: 0; top: 0; padding: 7px 14px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; pointer-events: none; z-index: 1; }
+.sim-stats { position: absolute; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 4px 26px; padding: 12px 18px; max-width: calc(100% - 150px); background: rgb(9 10 9 / .78); pointer-events: none; }
+.sim-stats dt { color: var(--muted); font-size: 14px; line-height: 1.3; } .sim-stats dd { font-weight: 600; font-size: 1.15rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.is-good { color: var(--green); } .is-bad { color: #ff7a72; }
+.sim-message { position: absolute; left: 0; bottom: 0; max-width: min(100%, 62ch); padding: 12px 18px; background: rgb(9 10 9 / .86); font-size: 1.05rem; line-height: 1.4; font-weight: 500; pointer-events: none; }
+.sim-stick { position: absolute; right: 22px; bottom: 22px; width: 124px; height: 124px; border: 1.5px solid #6b746c; border-radius: 50%; background: rgb(9 10 9 / .5); display: grid; place-items: center; touch-action: none; cursor: pointer; }
+.sim-stick i { width: 46px; height: 46px; border-radius: 50%; background: var(--green); pointer-events: none; }
+.sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 14px; }
+.sim-button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #3d443d; font-size: 16px; font-weight: 500; transition: border-color .2s, color .2s; } .sim-button:hover, .sim-button[aria-pressed=true] { border-color: var(--green); color: var(--green); }
+.sim-play { min-width: 84px; } .sim-views { display: flex; gap: 10px; margin-left: auto; }
+.sim-asks { display: flex; flex-wrap: wrap; gap: 10px; }
+.sim-controls form { display: flex; align-items: center; gap: 10px; flex: 1 1 340px; } .sim-controls form input { flex: 1; height: 44px; padding: 0 14px; background: var(--panel); border: 1px solid #4a514a; color: var(--ink); font: inherit; font-size: 16px; border-radius: 0; } .sim-controls input::placeholder { color: #8b928a; opacity: 1; }
+.sim-time { flex: 1 1 200px; display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; } .sim-time input { flex: 1; height: 44px; margin: 0; accent-color: var(--green); }
+.sim-hint, .sim-about { color: var(--muted); font-size: 15px; } .sim-about { padding-top: 14px; max-width: 78ch; }
+@media (max-width: 760px) {
+  .sim-frame { height: 66svh; } .sim-runs button { min-width: 138px; padding-inline: 12px; }
+  .sim-stats { gap: 2px 16px; padding: 42px 12px 8px; max-width: 100%; width: 100%; } .sim-stats dt { font-size: 13px; } .sim-stats dd { font-size: 1rem; }
+  .sim-message { font-size: 16px; padding: 10px 12px; } .sim-frame:has(.sim-stick) .sim-message { max-width: calc(100% - 156px); }
+  .sim-controls form { flex-basis: 100%; } .sim-controls form label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } .sim-time { flex-basis: 100%; order: 5; } .sim-views { margin-left: 0; }
+  .sim-stick { right: 12px; bottom: 12px; }
+}
